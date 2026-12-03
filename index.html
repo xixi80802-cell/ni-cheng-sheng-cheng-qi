@@ -44,7 +44,7 @@ textarea { width: 100%; min-height: 90px; font-size: 16px; border-radius: 12px; 
 <body>
 <div class="wrap">
   <h1>昵称生成器</h1>
-  <p class="sub">只出好听的 · 随机无限 · 同一轮不重复</p>
+  <p class="sub">只出好听的 · 随机无限 · 永不重复</p>
   <div class="chips">
     <button class="chip active" data-type="all">全部</button>
     <button class="chip" data-type="two">两字</button>
@@ -76,7 +76,7 @@ textarea { width: 100%; min-height: 90px; font-size: 16px; border-radius: 12px; 
     <p id="ioMsg" class="result"></p>
   </div>
 
-  <p class="note">已用标记只保存在这台手机的浏览器里。换手机之前，先点“导出已用名单”把名单复制走；到新手机上打开这个网址，把名单粘贴到框里点“导入”就回来了。生成器本身不需要联网，网址在就能一直用。</p>
+  <p class="note">已用标记和出过的名字都只保存在这台手机的浏览器里，换手机后以前出过的可能再出现一次。换手机之前，先点“导出已用名单”把名单复制走；到新手机上打开这个网址，把名单粘贴到框里点“导入”就回来了。生成器本身不需要联网，网址在就能一直用。</p>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -111,8 +111,20 @@ function saveUsed() {
   catch (e) { storageOK = false; }
 }
 
-// ---------- 生成逻辑：同一轮内不重复，一轮撞满自动开新轮 ----------
-var round = 1, seen = new Set(), roundCount = 0;
+// ---------- 已出名单（存在本机浏览器 localStorage，永不重复） ----------
+var SEEN_KEY = "xixi-nickname-seen-v1";
+var seen = new Set();
+try {
+  var savedSeen = localStorage.getItem(SEEN_KEY);
+  if (savedSeen) JSON.parse(savedSeen).forEach(function (n) { seen.add(n); });
+} catch (e) { storageOK = false; }
+function saveSeen() {
+  if (!storageOK) return;
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen))); }
+  catch (e) { storageOK = false; }
+}
+
+// ---------- 生成逻辑：出过的永不重复（已出名单存在本机浏览器里） ----------
 var curType = "all";
 function rnd(n) { return Math.floor(Math.random() * n); }
 function genTwo() { var a, b; do { a = A[rnd(A.length)]; b = A[rnd(A.length)]; } while (a === b); return a + b; }
@@ -126,13 +138,9 @@ function genOne(type) {
     else if (type === "double") name = genDouble();
     else if (type === "three") name = genThree();
     else { var r = Math.random(); name = r < 0.65 ? genTwo() : (r < 0.82 ? genDouble() : genThree()); }
-    if (used.has(name)) { tries++; if (tries > 500) return null; continue; }
-    if (seen.has(name)) {
-      tries++;
-      if (tries > 100) { round++; seen.clear(); roundCount = 0; tries = 0; }
-      continue;
-    }
-    seen.add(name); roundCount++;
+    if (used.has(name)) { tries++; if (tries > 2000) return null; continue; }
+    if (seen.has(name)) { tries++; if (tries > 2000) return null; continue; }
+    seen.add(name); saveSeen();
     return name;
   }
 }
@@ -166,7 +174,8 @@ function fmtWan(n) {
   return String(n);
 }
 function renderRound() {
-  roundInfo.textContent = "第 " + round + " 轮 · 本轮已出 " + roundCount + " 个 · 已用 " + used.size + " 个";
+  var total = TWO_TOTAL + D.length + THREE_TOTAL;
+  roundInfo.textContent = "已出 " + seen.size + " 个 · 还剩约 " + fmtWan(total - seen.size) + " 个 · 已用 " + used.size + " 个";
   document.getElementById("poolInfo").textContent =
     "名字库：两字约 " + fmtWan(TWO_TOTAL) + " 个 · 叠字 " + D.length + " 个 · 三字约 " + fmtWan(THREE_TOTAL) + " 个 · 合计约 " + fmtWan(TWO_TOTAL + D.length + THREE_TOTAL) + " 个";
 }
@@ -235,6 +244,7 @@ function genBatch() {
     var n = genOne(curType);
     if (n) currentBatch.push(n);
   }
+  if (currentBatch.length === 0) toast("这类的名字已经出完了，换个类型试试");
   renderGrid(); renderRound();
 }
 document.getElementById("genBtn").onclick = genBatch;
