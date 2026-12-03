@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>昵称生成器</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff5f8; color: #333; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 30px; color: #d6336c; text-align: center; margin: 8px 0 4px; }
+.sub { text-align: center; color: #999; font-size: 15px; margin: 0 0 18px; }
+.chips { display: flex; gap: 10px; justify-content: center; margin: 0 0 16px; flex-wrap: wrap; }
+.chip { padding: 12px 22px; font-size: 18px; border-radius: 999px; border: 2px solid #f9a8d4; background: #fff; color: #d6336c; cursor: pointer; }
+.chip.active { background: #ec4899; color: #fff; border-color: #ec4899; }
+.big { width: 100%; padding: 18px; font-size: 22px; font-weight: bold; border-radius: 16px; background: linear-gradient(#f472b6, #ec4899); color: #fff; border: none; cursor: pointer; }
+.big:active { transform: scale(0.98); }
+.info { text-align: center; color: #999; font-size: 14px; margin: 12px 0 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.name-card { background: #fff; border-radius: 16px; padding: 20px 10px 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.name-card.used { background: #fce7f3; }
+.name-card .name { font-size: 30px; font-weight: bold; color: #333; cursor: pointer; }
+.name-card.used .name { color: #be185d; }
+.actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.mini-btn { font-size: 15px; padding: 8px 14px; border-radius: 999px; border: 1px solid #f9a8d4; background: #fff; color: #d6336c; cursor: pointer; }
+.mini-btn.on { background: #ec4899; color: #fff; border-color: #ec4899; }
+.card { background: #fff; border-radius: 16px; padding: 18px 16px; margin-top: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.card h2 { font-size: 18px; margin: 0 0 12px; }
+.row { display: flex; gap: 10px; }
+.row input { flex: 1; font-size: 18px; padding: 12px; border-radius: 12px; border: 2px solid #f9a8d4; min-width: 0; }
+.row button, .action-btn { font-size: 17px; padding: 12px 18px; border-radius: 12px; background: #ec4899; color: #fff; border: none; cursor: pointer; white-space: nowrap; }
+.action-btn.secondary { background: #fff; color: #d6336c; border: 2px solid #f9a8d4; }
+.result { font-size: 17px; margin: 12px 0 0; line-height: 1.5; }
+.used-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 24px; }
+.used-list .empty { color: #aaa; font-size: 15px; }
+.used-chip { background: #fce7f3; color: #be185d; padding: 8px 8px 8px 14px; border-radius: 999px; font-size: 16px; }
+.used-chip button { background: none; border: none; color: #be185d; font-size: 17px; cursor: pointer; padding: 0 4px; }
+textarea { width: 100%; min-height: 90px; font-size: 16px; border-radius: 12px; border: 2px solid #f9a8d4; padding: 10px; margin-top: 12px; resize: vertical; }
+.note { color: #999; font-size: 14px; line-height: 1.7; margin-top: 22px; }
+.toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.82); color: #fff; padding: 12px 22px; border-radius: 999px; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>昵称生成器</h1>
+  <p class="sub">只出好听的 · 随机无限 · 同一轮不重复</p>
+  <div class="chips">
+    <button class="chip active" data-type="all">全部</button>
+    <button class="chip" data-type="two">两字</button>
+    <button class="chip" data-type="double">叠字</button>
+    <button class="chip" data-type="three">三字</button>
+  </div>
+  <button id="genBtn" class="big">换一批</button>
+  <p id="roundInfo" class="info"></p>
+  <div id="grid" class="grid"></div>
+  <p id="poolInfo" class="info"></p>
+
+  <div class="card">
+    <h2>查一查用没用过</h2>
+    <div class="row">
+      <input id="searchInput" placeholder="输入昵称，比如：晚风" maxlength="6">
+      <button id="searchBtn">查一下</button>
+    </div>
+    <p id="searchResult" class="result"></p>
+  </div>
+
+  <div class="card">
+    <h2>已用名单（<span id="usedCount">0</span> 个）</h2>
+    <div id="usedList" class="used-list"><span class="empty">还没有标记过已用的昵称</span></div>
+    <div class="row" style="margin-top:14px">
+      <button id="exportBtn" class="action-btn" style="flex:1">导出已用名单</button>
+      <button id="importBtn" class="action-btn secondary" style="flex:1">导入已用名单</button>
+    </div>
+    <textarea id="ioBox" placeholder="导出后名单会显示在这里，复制保存；导入时把名单粘贴到这里，再点“导入已用名单”"></textarea>
+    <p id="ioMsg" class="result"></p>
+  </div>
+
+  <p class="note">已用标记只保存在这台手机的浏览器里。换手机之前，先点“导出已用名单”把名单复制走；到新手机上打开这个网址，把名单粘贴到框里点“导入”就回来了。生成器本身不需要联网，网址在就能一直用。</p>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+// ---------- 字库（全部是挑过的好字，组合出来都顺口） ----------
+var POOL_TWO = "风云雨雪霜露雾霞虹星月日光影声山川江河湖海潮汐浪涛澜溪泉涧潭泽汀渚洲岛峰峦岭岳崖壑谷野原田林森木枝叶花果晨昏朝夕昼夜春夏秋冬岁月晓旦暮夜晴阴霁寒暑温凉梅兰竹菊松柏柳桃李杏梨樱桐梧枫杨榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇棠橙柚柠荔榴柿枣栗莓清浅淡柔软暖微轻细缓慢静安宁和温雅素简朴真纯净明亮皎洁晶莹透彻润泽甘醇绵密悠远辽阔浩瀚婉婷嫣妍姝娴淑惠贤慧敏灵巧瑾瑜璟琪琳琅玥珂珑璎珞瑶琼琬琰瑛璨璀璇玑璞琢琨珏珉珣琦璐玉珠宝贝鹤鸥燕雀莺鹂雁鸿鹄鹭鸯蝶萤蝉鹿兔猫狐狸岚霭烟霏霰雱辰曜漾漪涟潋滟澜潺泠淙淼梦幻诗画琴棋书歌舞乐韵律调音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿白青蓝紫红粉绿黄橙银金彩绚烂晏晗昕昊旻昀曦晖悠扬转甜蜜馨香皓澄澈湛绮锦绣绒糖然自在恬姗珊瑚玲珑盈渺邈迢迩遐昉暄晔暧曈昱晟旸杲晞暾苍穹寰宇宙瀚瀛溟泓洵湉沐浠潇渌滢娆嬛嫔婕妤媛媚嫚钰丝绢绸缎纱绫罗黛眸蒹葭芃茁苒彤丹绯殷靛澹婵娟嫦娥姮珮璜琮璧瑗瓒琥珀玳瑁翡翠琉璃玛瑙瑟筝琵琶阮笙埙箜篌砚墨笔纸茶馥芬烨煜熠炜朔霖飒岱嵩恒衡华沧水萏芍萋草桦筠篁枇杷鹃鸟鲤鱼蜂貂寐忻心情吟咏翩跹卷册姣佼娉婀妮妞丫囡娃小乔";
+var POOL_DOUBLE = "糖桃软绵团圆暖甜糯酥棉柔娇俏乖萌可乐安宁欢欣笑宝宝贝珍珠玉茜菲娜莉璐琪瑶瑾瑜星月雪花云风雨露霜雾霞虹光影声山川江河湖海梅兰竹菊松柏柳桃李杏梨樱桐梧枫杨榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇";
+var POOL_S = "沈苏林顾温宋陆许叶江白云风月星雪花桃柳梅兰竹菊清浅淡柔软暖微轻晚初晓晨昏朝夕春夏秋冬山川江河湖海梦诗画歌琴棋书玉金银珠宝贝瑶琼瑾瑜琪琳玥珂棠梨杏李樱桐梧枫杨榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇宁安静和温雅素简真纯净明皎洁晶莹透润泽甘醇绵密悠远浩瀚鹤鸥燕雀莺鹂雁鸿鹄鹭鸯蝶萤蝉鹿兔猫狐狸岚霭烟霏霰雱辰曜漾漪涟潋滟澜潺泠淙霜露雾霞虹";
+var POOL_M = "知清浅柔软暖微轻如亦之与可安宁温雅素简真纯净明皎洁晶莹透润泽甘醇绵悠远浩瀚梦幻诗画琴棋书歌舞乐韵音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福祥瑞吉安泰平顺遂意如愿心语声光影月星辰雪花草木山川江河湖海晚初晓晨昏朝夕春夏秋冬岁月旦暮夜晴阴霁梅兰竹菊松柏柳桃李杏梨樱桐梧枫杨榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇棠橙柚柠荔";
+var POOL_L = "意欢颜心语声光影月星辰雪花草木山川江河湖海风云雨雪霜露雾霞虹星月日光影声山川江河湖海潮汐浪涛澜溪泉涧潭泽汀渚洲岛峰峦岭岳崖谷野原林森木枝叶花果晨昏朝夕昼夜春夏秋冬岁月晓旦暮夜晴阴霁梅兰竹菊松柏柳桃李杏梨樱桐梧枫榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇棠橙柚柠荔榴柿枣栗莓清浅淡柔软暖微轻细缓慢静安宁温雅素简真纯净明亮皎洁晶莹透润泽甘醇绵密悠远浩瀚梦幻诗画琴棋书歌舞乐韵律调音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿";
+
+var A = Array.from(new Set(POOL_TWO.split("")));
+var D = Array.from(new Set(POOL_DOUBLE.split("")));
+var S = Array.from(new Set(POOL_S.split("")));
+var M = Array.from(new Set(POOL_M.split("")));
+var L = Array.from(new Set(POOL_L.split("")));
+
+var TWO_TOTAL = A.length * (A.length - 1);
+var THREE_TOTAL = S.length * M.length * L.length;
+
+// ---------- 已用名单（存在本机浏览器 localStorage） ----------
+var STORE_KEY = "xixi-nickname-used-v1";
+var storageOK = true;
+var used = new Set();
+try {
+  var saved = localStorage.getItem(STORE_KEY);
+  if (saved) JSON.parse(saved).forEach(function (n) { used.add(n); });
+} catch (e) { storageOK = false; }
+function saveUsed() {
+  if (!storageOK) return;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(used))); }
+  catch (e) { storageOK = false; }
+}
+
+// ---------- 生成逻辑：同一轮内不重复，一轮撞满自动开新轮 ----------
+var round = 1, seen = new Set(), roundCount = 0;
+var curType = "all";
+function rnd(n) { return Math.floor(Math.random() * n); }
+function genTwo() { var a, b; do { a = A[rnd(A.length)]; b = A[rnd(A.length)]; } while (a === b); return a + b; }
+function genDouble() { var c = D[rnd(D.length)]; return c + c; }
+function genThree() { var n; do { n = S[rnd(S.length)] + M[rnd(M.length)] + L[rnd(L.length)]; } while (n.indexOf("小") !== -1); return n; }
+function genOne(type) {
+  var tries = 0;
+  while (true) {
+    var name;
+    if (type === "two") name = genTwo();
+    else if (type === "double") name = genDouble();
+    else if (type === "three") name = genThree();
+    else { var r = Math.random(); name = r < 0.65 ? genTwo() : (r < 0.82 ? genDouble() : genThree()); }
+    if (used.has(name)) { tries++; if (tries > 500) return null; continue; }
+    if (seen.has(name)) {
+      tries++;
+      if (tries > 100) { round++; seen.clear(); roundCount = 0; tries = 0; }
+      continue;
+    }
+    seen.add(name); roundCount++;
+    return name;
+  }
+}
+
+// ---------- 界面 ----------
+var grid = document.getElementById("grid");
+var roundInfo = document.getElementById("roundInfo");
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+}
+function copyText(text, okMsg) {
+  function done() { toast(okMsg); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function fmtWan(n) {
+  if (n >= 10000) return (Math.round(n / 1000) / 10) + "万";
+  return String(n);
+}
+function renderRound() {
+  roundInfo.textContent = "第 " + round + " 轮 · 本轮已出 " + roundCount + " 个 · 已用 " + used.size + " 个";
+  document.getElementById("poolInfo").textContent =
+    "名字库：两字约 " + fmtWan(TWO_TOTAL) + " 个 · 叠字 " + D.length + " 个 · 三字约 " + fmtWan(THREE_TOTAL) + " 个 · 合计约 " + fmtWan(TWO_TOTAL + D.length + THREE_TOTAL) + " 个";
+}
+function renderUsed() {
+  document.getElementById("usedCount").textContent = used.size;
+  var box = document.getElementById("usedList");
+  box.innerHTML = "";
+  if (used.size === 0) {
+    box.innerHTML = '<span class="empty">还没有标记过已用的昵称</span>';
+  } else {
+    Array.from(used).forEach(function (n) {
+      var chip = document.createElement("span");
+      chip.className = "used-chip";
+      chip.textContent = n;
+      var x = document.createElement("button");
+      x.textContent = "×";
+      x.onclick = function () { used.delete(n); saveUsed(); renderUsed(); renderGridState(); renderRound(); };
+      chip.appendChild(x);
+      box.appendChild(chip);
+    });
+  }
+}
+var currentBatch = [];
+function renderGrid() {
+  grid.innerHTML = "";
+  currentBatch.forEach(function (name) {
+    var card = document.createElement("div");
+    card.className = "name-card" + (used.has(name) ? " used" : "");
+    card.dataset.name = name;
+    var nm = document.createElement("div");
+    nm.className = "name";
+    nm.textContent = name;
+    nm.onclick = function () { copyText(name, "已复制「" + name + "」"); };
+    var act = document.createElement("div");
+    act.className = "actions";
+    var cp = document.createElement("button");
+    cp.className = "mini-btn"; cp.textContent = "复制";
+    cp.onclick = function () { copyText(name, "已复制「" + name + "」"); };
+    var mk = document.createElement("button");
+    mk.className = "mini-btn" + (used.has(name) ? " on" : "");
+    mk.textContent = used.has(name) ? "已用 ✓" : "标为已用";
+    mk.onclick = function () {
+      if (used.has(name)) { used.delete(name); toast("已取消「" + name + "」的已用标记"); }
+      else { used.add(name); toast("「" + name + "」已标为已用"); }
+      saveUsed(); renderUsed(); renderGridState(); renderRound();
+    };
+    act.appendChild(cp); act.appendChild(mk);
+    card.appendChild(nm); card.appendChild(act);
+    grid.appendChild(card);
+  });
+}
+function renderGridState() {
+  var cards = grid.children;
+  for (var i = 0; i < cards.length; i++) {
+    var name = cards[i].dataset.name;
+    var isUsed = used.has(name);
+    cards[i].classList.toggle("used", isUsed);
+    var btn = cards[i].querySelectorAll(".mini-btn")[1];
+    btn.classList.toggle("on", isUsed);
+    btn.textContent = isUsed ? "已用 ✓" : "标为已用";
+  }
+}
+function genBatch() {
+  currentBatch = [];
+  for (var i = 0; i < 8; i++) {
+    var n = genOne(curType);
+    if (n) currentBatch.push(n);
+  }
+  renderGrid(); renderRound();
+}
+document.getElementById("genBtn").onclick = genBatch;
+document.querySelectorAll(".chip").forEach(function (chip) {
+  chip.onclick = function () {
+    document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+    chip.classList.add("active");
+    curType = chip.dataset.type;
+    genBatch();
+  };
+});
+
+// ---------- 查一查 ----------
+function doSearch() {
+  var v = document.getElementById("searchInput").value.trim();
+  var out = document.getElementById("searchResult");
+  if (!v) { out.textContent = "先输入一个昵称再查。"; return; }
+  out.textContent = used.has(v)
+    ? "「" + v + "」已经标过已用了，换一个吧。"
+    : "「" + v + "」还没用过，可以用。";
+}
+document.getElementById("searchBtn").onclick = doSearch;
+document.getElementById("searchInput").addEventListener("keydown", function (e) { if (e.key === "Enter") doSearch(); });
+
+// ---------- 导出 / 导入 ----------
+document.getElementById("exportBtn").onclick = function () {
+  var box = document.getElementById("ioBox");
+  var msg = document.getElementById("ioMsg");
+  if (used.size === 0) { msg.textContent = "已用名单还是空的，没有可导出的。"; return; }
+  var text = Array.from(used).join("\n");
+  box.value = text;
+  box.select();
+  copyText(text, "已复制 " + used.size + " 个已用昵称，粘贴保存好");
+  msg.textContent = "名单也显示在上面的框里（共 " + used.size + " 个），复制保存到备忘录就行。";
+};
+document.getElementById("importBtn").onclick = function () {
+  var box = document.getElementById("ioBox");
+  var msg = document.getElementById("ioMsg");
+  var lines = box.value.split("\n").map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  if (lines.length === 0) { msg.textContent = "框里是空的，先把导出的名单粘贴进来再点导入。"; return; }
+  var added = 0;
+  lines.forEach(function (n) { if (!used.has(n)) { used.add(n); added++; } });
+  saveUsed(); renderUsed(); renderGridState(); renderRound();
+  msg.textContent = "导入完成：新加 " + added + " 个，已有 " + (lines.length - added) + " 个重复的跳过了。";
+  toast("导入了 " + added + " 个已用昵称");
+};
+
+// ---------- 初始化 ----------
+renderUsed();
+genBatch();
+if (!storageOK) toast("提醒：这个浏览器存不了已用标记，换个浏览器试试");
+</script>
+</body>
+</html>
