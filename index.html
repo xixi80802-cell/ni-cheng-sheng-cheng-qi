@@ -44,7 +44,7 @@ textarea { width: 100%; min-height: 90px; font-size: 16px; border-radius: 12px; 
 <body>
 <div class="wrap">
   <h1>昵称生成器</h1>
-  <p class="sub">只出好听的 · 随机无限 · 永不重复</p>
+  <p class="sub">只出好听的 · 全部验过 · 永不重复</p>
   <div class="chips">
     <button class="chip active" data-type="all">全部</button>
     <button class="chip" data-type="two">两字</button>
@@ -81,31 +81,21 @@ textarea { width: 100%; min-height: 90px; font-size: 16px; border-radius: 12px; 
 <div id="toast" class="toast"></div>
 
 <script>
-// ---------- 字库（全部是挑过的好字，组合出来都顺口） ----------
-var POOL_TWO = "风云雨雪霜露雾霞虹星月日光影声山川江河湖海潮汐浪涛澜溪泉涧潭泽汀渚洲岛峰峦岭岳崖壑谷野原田林森木枝叶花果晨昏朝夕昼夜春夏秋冬岁月晓旦暮夜晴阴霁寒暑温凉梅兰竹菊松柏柳桃李杏梨樱桐梧枫杨榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇棠橙柚柠荔榴柿枣栗莓清浅淡柔软暖微轻细缓慢静安宁和温雅素简朴真纯净明亮皎洁晶莹透彻润泽甘醇绵密悠远辽阔浩瀚婉婷嫣妍姝娴淑惠贤慧敏灵巧瑾瑜璟琪琳琅玥珂珑璎珞瑶琼琬琰瑛璨璀璇玑璞琢琨珏珉珣琦璐玉珠宝贝鹤鸥燕雀莺鹂雁鸿鹄鹭鸯蝶萤蝉鹿兔猫狐狸岚霭烟霏辰曜漾漪涟潋滟澜潺泠淙淼梦幻诗画琴棋书歌舞乐韵律调音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿白青蓝紫红粉绿黄橙银金彩绚晏晗昕昊旻昀曦晖悠扬转甜蜜馨香皓澄澈湛绮锦绣绒糖然自在恬姗珊瑚玲珑盈渺邈迢迩遐昉暄晔暧曈昱晟旸杲晞暾苍穹寰宇宙瀚瀛溟泓洵湉沐浠潇渌滢娆嬛嫔婕妤媛媚嫚钰丝绢绸缎纱绫罗黛眸蒹茁苒彤丹绯殷靛澹婵娟嫦娥珀翠琉璃玛笙墨笔纸茶芬华水草鸟鱼蜂心情小乔";
-var POOL_DOUBLE = "糖甜萌可乐安宁欢欣笑茜菲娜莉璐琪瑶星月雪云娇俏乖暖软";
-var POOL_S = "沈苏林顾温宋陆许江白云风月星雪清浅淡柔软暖微轻晚初晓晨昏朝夕春夏秋冬山川江河湖海梦诗画歌琴棋书玉金银珠宝贝瑶琼瑾瑜琪琳玥珂李莉蕊蓉苓堇宁安静和温雅素简真纯净明皎洁晶莹透润泽甘醇绵密悠远浩瀚鹤鸥燕雀莺鹂雁鸿鹄鹭鸯蝶萤蝉鹿兔猫狐狸岚霭烟霏辰曜漾漪涟潋滟澜潺泠淙霜露雾霞虹";
-var POOL_M = "知清浅柔软暖微轻如亦之与可安宁温雅素简真纯净明皎洁晶莹透润泽甘醇绵悠远浩瀚梦幻诗画琴棋书歌舞乐韵音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福祥瑞吉安泰平顺遂意如愿心语声光影月星辰雪草木山川江河湖海晚初晓晨昏朝夕春夏秋冬岁月旦暮夜晴阴霁李莉蕊蓉苓堇橙柚柠荔";
-var POOL_L = "意欢颜心语声光影月星辰雪草木山川江河湖海风云雨雪霜露雾霞虹星月日光影声山川江河湖海潮汐浪涛澜溪泉涧潭泽汀渚洲岛峰峦岭岳崖谷野原林森木枝果晨昏朝夕昼夜春夏秋冬岁月晓旦暮夜晴阴霁李莉蕊蓉苓堇橙柚柠荔榴柿枣栗莓清浅淡柔软暖微轻细缓慢静安宁温雅素简真纯净明亮皎洁晶莹透润泽甘醇绵密悠远浩瀚梦幻诗画琴棋书歌舞乐韵律调音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿";
-
-// ---------- 精选好名（先出这些，都是挑过的好听名） ----------
-var CURATED_TWO = "晚风 清风 明月 星辰 云朵 雨落 雪落 春晓 秋月 夏夜 冬雪 晨曦 暮色 星河 云海 湖光 岚雾 烟雨 辰星 涟漪 晚晴 清晖 星野 云舒 雨霁 雪霁 冬晴 晨光 暮霭 湖月 海风 皎月 岚烟 雾雨 霏雪 漪涟 皓月 春风 秋风 夏风 冬风 晨风 暮风 江风 湖风 夜风 晓风 春月 夏月 冬月 江月 晓月 夜月 晚月 晨月 春雨 秋雨 夏雨 冬雨 晨雨 夜雨 晓雨 江雨 湖雨 海雨 春雪 秋雪 夏雪 晨雪 夜雪 晓雪 江雪 湖雪 海雪 云天 云月 云星 云雨 云雪 星天 星月 星云 星雨 星雪 晨天 晨星 晨云 暮天 暮月 暮星 暮云 暮雨 暮雪 夜天 夜星 夜云 晓天 晓星 晓云 天青 天蓝 天光 天涯".split(" ");
-var CURATED_THREE = "沈清风 苏晚晴 林小雨 顾清欢 温如玉 宋星辰 陆晚舟 许清浅 江晚吟 白清欢 云想衣 风晚晴 月明朗 雪纷纷".split(" ");
-
-var GOOD_FIRST = "晚清明星云雨雪春秋夏冬晨暮江河湖海";
-var GOOD_SECOND = "风月辰落开晓夜曦色河海光影岚雾烟雨霏漪涟";
+// ---------- 精选好名（逐个验过的好听名，只从这里出，不随机拼字） ----------
+// 两字：297 个，每一个都是自然系正常好听的人名；三字：姓氏 + 精选两字，或精选三字
+var CURATED_TWO = "晚风 清风 明月 星辰 春晓 秋月 夏夜 冬雪 晨曦 暮霁 星河 云海 湖光 岚雾 烟雨 辰星 涟漪 晚晴 清晖 星野 云舒 雨霁 雪霁 冬晴 晨光 暮霭 湖月 海风 皎月 岚烟 雾雨 霏雪 漪涟 皓月 春风 秋风 夏风 冬风 晨风 暮风 江风 湖风 夜风 晓风 春月 夏月 冬月 江月 晓月 夜月 晚月 晨月 春雨 秋雨 夏雨 冬雨 晨雨 夜雨 晓雨 江雨 湖雨 海雨 春雪 秋雪 夏雪 晨雪 夜雪 晓雪 江雪 湖雪 海雪 云天 云月 云星 云雨 云雪 星天 星月 星云 星雨 星雪 晨天 晨星 晨云 暮天 暮月 暮星 暮云 暮雨 暮雪 夜天 夜星 夜云 晓天 晓星 晓云 天光 晚星 晚云 晚雨 晚雪 晚霜 晚露 晚雾 晚霞 晚虹 晚光 晚影 晚溪 晚澜 晚泉 清月 清星 清云 清雨 清雪 清霜 清露 清雾 清霞 清虹 清光 清影 清溪 清澜 清泉 明云 明雨 明雪 明霜 明露 明雾 明霞 明虹 明光 明影 明溪 明澜 明泉 星霜 星露 星雾 星霞 星虹 星光 星影 星溪 星澜 星泉 云霜 云露 云雾 云霞 云虹 云光 云影 云溪 云澜 云泉 雨雾 雨霞 雨虹 雨光 雨影 雨溪 雨澜 雨泉 雪月 雪星 雪云 雪雾 雪霞 雪虹 雪光 雪影 雪溪 雪澜 雪泉 春星 春云 春霜 春露 春雾 春霞 春虹 春光 春影 春溪 春澜 春泉 秋星 秋云 秋霜 秋露 秋雾 秋霞 秋虹 秋光 秋影 秋溪 秋澜 秋泉 夏星 夏云 夏霜 夏露 夏雾 夏霞 夏虹 夏光 夏影 夏溪 夏澜 夏泉 冬星 冬云 冬霜 冬露 冬雾 冬霞 冬虹 冬光 冬影 冬溪 冬澜 冬泉 晨霜 晨露 晨雾 晨霞 晨虹 晨影 晨溪 晨澜 晨泉 暮霜 暮露 暮雾 暮霞 暮虹 暮光 暮影 暮溪 暮澜 暮泉 江星 江云 江雾 江霞 江光 江影 江溪 江澜 河月 河星 河云 河雾 河霞 河光 河影 河溪 河澜 湖星 湖云 湖雾 湖霞 湖影 湖溪 湖澜 海月 海星 海云 海雾 海霞 海光 海影 海澜 夜霜 夜露 夜雾 夜霞 夜虹 夜光 夜影 夜溪 夜澜 夜泉 晓霜 晓露 晓雾 晓霞 晓虹 晓光 晓影 晓溪 晓澜 晓泉".split(" ");
+var CURATED_THREE = "沈清风 苏晚晴 顾清欢 温如玉 宋星辰 陆晚舟 许清浅 江晚吟 白清欢 沈晚晴 苏星野 顾晚舟 温星野 风晚晴".split(" ");
+var POOL_DOUBLE = "糖甜萌可乐茜菲娜莉璐琪瑶星月雪云娇俏乖暖软";
 var SURNAMES = "沈苏林顾温宋陆许叶江白";
-var GF = Array.from(new Set(GOOD_FIRST.split("")));
-var GS = Array.from(new Set(GOOD_SECOND.split("")));
 var SURN = Array.from(new Set(SURNAMES.split("")));
-var A = Array.from(new Set(POOL_TWO.split("")));
 var D = Array.from(new Set(POOL_DOUBLE.split("")));
-var S = Array.from(new Set(POOL_S.split("")));
-var M = Array.from(new Set(POOL_M.split("")));
-var L = Array.from(new Set(POOL_L.split("")));
+// 诚实总数：只算真正能生成的名字（两字 + 叠字 + 姓氏×两字 + 精选三字，去重后）
+var TWO_TOTAL = CURATED_TWO.length;
+var _threeSet = {};
+SURN.forEach(function (s) { CURATED_TWO.forEach(function (w) { var ss = (s === w.charAt(0)) ? SURN[(SURN.indexOf(s) + 1) % SURN.length] : s; _threeSet[ss + w] = 1; }); });
+CURATED_THREE.forEach(function (n) { _threeSet[n] = 1; });
+var THREE_TOTAL = Object.keys(_threeSet).length;
 
-var TWO_TOTAL = GF.length * GS.length;
-var THREE_TOTAL = SURN.length * CURATED_TWO.length + CURATED_THREE.length + S.length * M.length * L.length;
 
 // ---------- 已用名单（存在本机浏览器 localStorage） ----------
 var STORE_KEY = "xixi-nickname-used-v1";
@@ -142,20 +132,21 @@ function genTwo() {
   return pickCurated(CURATED_TWO);
 }
 function genDouble() { var c = D[rnd(D.length)]; return c + c; }
+// 姓氏 + 两字：姓和两字首字相同时换一个姓，避免“江江星”这种重字
+function surnamePlus(w) {
+  var s = SURN[rnd(SURN.length)];
+  if (s === w.charAt(0)) s = SURN[(SURN.indexOf(s) + 1) % SURN.length];
+  return s + w;
+}
 function genThree() {
-  if (Math.random() < 0.7) {
-    var w = CURATED_TWO[rnd(CURATED_TWO.length)];
-    var s = SURN[rnd(SURN.length)];
-    if (s === w.charAt(0)) s = SURN[(SURN.indexOf(s) + 1) % SURN.length];
-    return s + w;
-  }
-  return pickCurated(CURATED_THREE) || (SURN[rnd(SURN.length)] + CURATED_TWO[rnd(CURATED_TWO.length)]);
+  if (Math.random() < 0.7) return surnamePlus(CURATED_TWO[rnd(CURATED_TWO.length)]);
+  return pickCurated(CURATED_THREE) || surnamePlus(CURATED_TWO[rnd(CURATED_TWO.length)]);
 }
 function genOne(type) {
   var tries = 0;
   while (true) {
     var name;
-    // 精选好名优先出：两字和三字先从精选里挑，精选出完了再随机拼
+    // 只出精选里的好名
     if (type === "two") {
       name = pickCurated(CURATED_TWO) || genTwo();
     } else if (type === "double") {
