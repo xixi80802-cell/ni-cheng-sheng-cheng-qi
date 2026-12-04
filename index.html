@@ -92,14 +92,17 @@ var POOL_L = "意欢颜心语声光影月星辰雪花草木山川江河湖海风
 var CURATED_TWO = "晚风 清风 明月 星辰 云朵 雨落 雪落 花开 春晓 秋月 夏夜 冬雪 晨曦 暮色 星河 云海 江南 湖光 海棠 桃花 梅花 兰花 竹影 松风 柳絮 杏花 梨花 樱花 梧桐 枫叶 杨柳 槐花 桂花 茉莉 芷兰 芦苇 薇薇 莲花 荷花 芙蓉 萱草 芝兰 蕙兰 棠梨 清浅 淡雅 柔软 温暖 微微 轻轻 缓缓 静静 安宁 温和 雅致 素雅 简朴 真纯 净明 明亮 皎洁 晶莹 透彻 润泽 甘醇 绵密 悠远 辽阔 浩瀚 婉婷 嫣然 妍妍 姝丽 娴静 淑惠 贤慧 敏灵 巧慧 瑾瑜 璟琪 琳琅 玥珂 珑玲 璎珞 瑶琼 琬琰 璀璨 璇玑 璞玉 珍珠 宝贝 鹤鸣 鸥鹭 燕子 莺歌 雁归 鸿鹄 鹭鸶 鸳鸯 蝴蝶 萤火 蝉鸣 小鹿 小兔 猫咪 狐狸 岚雾 烟雨 霏霏 辰星 漾漾 涟漪 潋滟 潺潺 泠泠 淙淙 淼淼 梦幻 诗画 琴棋 书香 歌舞 音乐 韵律 笛声 箫声 思念 回忆 想念 盼望 恋爱 喜乐 欢欣 愉悦 怡然 畅舒 泰康 福禄 祥瑞 吉安 泰平 顺遂 如意 如愿 甜蜜 馨香 皓澄 澈湛 绮锦 绣绒 自在 恬静 珊瑚 玲珑".split(" ");
 var CURATED_THREE = "沈清风 苏晚晴 林小雨 顾清欢 温如玉 宋星辰 陆晚舟 许清浅 叶知秋 江晚吟 白清欢 云想衣 风晚晴 月明朗 雪纷纷 花半开 桃夭夭 柳依依 梅香寒 兰幽香 竹清风 杏花雨 梨花白 樱花落 梧桐雨 枫叶红 杨柳青 槐花香 桂花香 茉莉香 芷兰馨 芦苇荡 薇薇安 莲花开 荷花香 芙蓉面 萱草青 芝兰香 蕙兰香 棠梨雪 清浅湾 淡雅居 柔软心 温暖阳 微微笑 轻轻语 缓缓行 静静听 安宁乡 温和风 雅致轩 素雅居 简朴风 真纯心 净明月 明亮星 皎洁月 晶莹雪 透彻心 润泽玉 甘醇酒 绵密雨 悠远山 辽阔海 浩瀚星 婉婷婷 嫣然笑".split(" ");
 
+var GOOD_FIRST = "晚清明星云雨雪花春秋夏冬晨暮江河湖海桃梅兰竹松柳杏梨樱梧枫杨槐桂茉芷芦薇莲荷芙萱芝蕙棠沈苏林顾温宋陆许叶白";
+var GOOD_SECOND = "风月辰朵落开晓夜曦色河海光棠花影絮叶桐槐莉兰薇蓉草梨浅雅软暖微轻缓静静宁和雅素简纯净明亮洁莹透润甘醇密远阔瀚婷嫣妍姝娴淑惠贤慧敏灵巧瑾瑜璟琪琳琅玥珂珑璎珞瑶琼琬琰璀璨璇玑璞珍珠宝贝鹤鸥燕莺雁鸿鹭鸯蝶萤蝉鹿兔猫狐岚雾烟雨霏辰漾漪涟滟潺泠淙淼梦幻诗画琴棋书香歌舞乐韵律音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿甜蜜馨香皓澄澈湛绮锦绣绒糖然自在恬珊瑚玲珑盈渺";
+var SURNAMES = "沈苏林顾温宋陆许叶江白云风月星雪花桃柳梅兰竹菊";
 var A = Array.from(new Set(POOL_TWO.split("")));
 var D = Array.from(new Set(POOL_DOUBLE.split("")));
 var S = Array.from(new Set(POOL_S.split("")));
 var M = Array.from(new Set(POOL_M.split("")));
 var L = Array.from(new Set(POOL_L.split("")));
 
-var TWO_TOTAL = A.length * (A.length - 1);
-var THREE_TOTAL = S.length * M.length * L.length;
+var TWO_TOTAL = GF.length * GS.length;
+var THREE_TOTAL = SURN.length * CURATED_TWO.length + CURATED_THREE.length + S.length * M.length * L.length;
 
 // ---------- 已用名单（存在本机浏览器 localStorage） ----------
 var STORE_KEY = "xixi-nickname-used-v1";
@@ -131,9 +134,20 @@ function saveSeen() {
 // ---------- 生成逻辑：出过的永不重复（已出名单存在本机浏览器里） ----------
 var curType = "all";
 function rnd(n) { return Math.floor(Math.random() * n); }
-function genTwo() { var a, b; do { a = A[rnd(A.length)]; b = A[rnd(A.length)]; } while (a === b); return a + b; }
+var GF = Array.from(new Set(GOOD_FIRST.split("")));
+var GS = Array.from(new Set(GOOD_SECOND.split("")));
+var SURN = Array.from(new Set(SURNAMES.split("")));
+function genTwo() { return GF[rnd(GF.length)] + GS[rnd(GS.length)]; }
 function genDouble() { var c = D[rnd(D.length)]; return c + c; }
-function genThree() { var n; do { n = S[rnd(S.length)] + M[rnd(M.length)] + L[rnd(L.length)]; } while (n.indexOf("小") !== -1); return n; }
+function genThree() {
+  if (Math.random() < 0.5) {
+    var w = CURATED_TWO[rnd(CURATED_TWO.length)];
+    return SURN[rnd(SURN.length)] + w;
+  }
+  var n;
+  do { n = S[rnd(S.length)] + M[rnd(M.length)] + L[rnd(L.length)]; } while (n.indexOf("小") !== -1);
+  return n;
+}
 function genOne(type) {
   var tries = 0;
   while (true) {
