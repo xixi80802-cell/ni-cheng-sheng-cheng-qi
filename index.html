@@ -95,6 +95,9 @@ var CURATED_THREE = "沈清风 苏晚晴 林小雨 顾清欢 温如玉 宋星辰
 var GOOD_FIRST = "晚清明星云雨雪花春秋夏冬晨暮江河湖海桃梅兰竹松柳杏梨樱梧枫杨槐桂茉芷芦薇莲荷芙萱芝蕙棠沈苏林顾温宋陆许叶白";
 var GOOD_SECOND = "风月辰朵落开晓夜曦色河海光棠花影絮叶桐槐莉兰薇蓉草梨浅雅软暖微轻缓静静宁和雅素简纯净明亮洁莹透润甘醇密远阔瀚婷嫣妍姝娴淑惠贤慧敏灵巧瑾瑜璟琪琳琅玥珂珑璎珞瑶琼琬琰璀璨璇玑璞珍珠宝贝鹤鸥燕莺雁鸿鹭鸯蝶萤蝉鹿兔猫狐岚雾烟雨霏辰漾漪涟滟潺泠淙淼梦幻诗画琴棋书香歌舞乐韵律音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿甜蜜馨香皓澄澈湛绮锦绣绒糖然自在恬珊瑚玲珑盈渺";
 var SURNAMES = "沈苏林顾温宋陆许叶江白云风月星雪花桃柳梅兰竹菊";
+var GF = Array.from(new Set(GOOD_FIRST.split("")));
+var GS = Array.from(new Set(GOOD_SECOND.split("")));
+var SURN = Array.from(new Set(SURNAMES.split("")));
 var A = Array.from(new Set(POOL_TWO.split("")));
 var D = Array.from(new Set(POOL_DOUBLE.split("")));
 var S = Array.from(new Set(POOL_S.split("")));
@@ -134,9 +137,6 @@ function saveSeen() {
 // ---------- 生成逻辑：出过的永不重复（已出名单存在本机浏览器里） ----------
 var curType = "all";
 function rnd(n) { return Math.floor(Math.random() * n); }
-var GF = Array.from(new Set(GOOD_FIRST.split("")));
-var GS = Array.from(new Set(GOOD_SECOND.split("")));
-var SURN = Array.from(new Set(SURNAMES.split("")));
 function genTwo() { return GF[rnd(GF.length)] + GS[rnd(GS.length)]; }
 function genDouble() { var c = D[rnd(D.length)]; return c + c; }
 function genThree() {
