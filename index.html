@@ -88,6 +88,10 @@ var POOL_S = "沈苏林顾温宋陆许叶江白云风月星雪花桃柳梅兰竹
 var POOL_M = "知清浅柔软暖微轻如亦之与可安宁温雅素简真纯净明皎洁晶莹透润泽甘醇绵悠远浩瀚梦幻诗画琴棋书歌舞乐韵音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福祥瑞吉安泰平顺遂意如愿心语声光影月星辰雪花草木山川江河湖海晚初晓晨昏朝夕春夏秋冬岁月旦暮夜晴阴霁梅兰竹菊松柏柳桃李杏梨樱桐梧枫杨榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇棠橙柚柠荔";
 var POOL_L = "意欢颜心语声光影月星辰雪花草木山川江河湖海风云雨雪霜露雾霞虹星月日光影声山川江河湖海潮汐浪涛澜溪泉涧潭泽汀渚洲岛峰峦岭岳崖谷野原林森木枝叶花果晨昏朝夕昼夜春夏秋冬岁月晓旦暮夜晴阴霁梅兰竹菊松柏柳桃李杏梨樱桐梧枫榆槐桑桂栀茉莉薰芷蘅芫荻蒲芦苇薇蕊菡莲荷芙蓉萱苓芝兰蕙堇棠橙柚柠荔榴柿枣栗莓清浅淡柔软暖微轻细缓慢静安宁温雅素简真纯净明亮皎洁晶莹透润泽甘醇绵密悠远浩瀚梦幻诗画琴棋书歌舞乐韵律调音弦笛箫念思忆想望盼恋爱喜乐欢欣愉悦怡畅舒泰康福禄祥瑞吉安泰平顺遂意如愿";
 
+// ---------- 精选好名（先出这些，都是挑过的好听名） ----------
+var CURATED_TWO = "晚风 清风 明月 星辰 云朵 雨落 雪落 花开 春晓 秋月 夏夜 冬雪 晨曦 暮色 星河 云海 江南 湖光 海棠 桃花 梅花 兰花 竹影 松风 柳絮 杏花 梨花 樱花 梧桐 枫叶 杨柳 槐花 桂花 茉莉 芷兰 芦苇 薇薇 莲花 荷花 芙蓉 萱草 芝兰 蕙兰 棠梨 清浅 淡雅 柔软 温暖 微微 轻轻 缓缓 静静 安宁 温和 雅致 素雅 简朴 真纯 净明 明亮 皎洁 晶莹 透彻 润泽 甘醇 绵密 悠远 辽阔 浩瀚 婉婷 嫣然 妍妍 姝丽 娴静 淑惠 贤慧 敏灵 巧慧 瑾瑜 璟琪 琳琅 玥珂 珑玲 璎珞 瑶琼 琬琰 璀璨 璇玑 璞玉 珍珠 宝贝 鹤鸣 鸥鹭 燕子 莺歌 雁归 鸿鹄 鹭鸶 鸳鸯 蝴蝶 萤火 蝉鸣 小鹿 小兔 猫咪 狐狸 岚雾 烟雨 霏霏 辰星 漾漾 涟漪 潋滟 潺潺 泠泠 淙淙 淼淼 梦幻 诗画 琴棋 书香 歌舞 音乐 韵律 笛声 箫声 思念 回忆 想念 盼望 恋爱 喜乐 欢欣 愉悦 怡然 畅舒 泰康 福禄 祥瑞 吉安 泰平 顺遂 如意 如愿 甜蜜 馨香 皓澄 澈湛 绮锦 绣绒 自在 恬静 珊瑚 玲珑".split(" ");
+var CURATED_THREE = "沈清风 苏晚晴 林小雨 顾清欢 温如玉 宋星辰 陆晚舟 许清浅 叶知秋 江晚吟 白清欢 云想衣 风晚晴 月明朗 雪纷纷 花半开 桃夭夭 柳依依 梅香寒 兰幽香 竹清风 杏花雨 梨花白 樱花落 梧桐雨 枫叶红 杨柳青 槐花香 桂花香 茉莉香 芷兰馨 芦苇荡 薇薇安 莲花开 荷花香 芙蓉面 萱草青 芝兰香 蕙兰香 棠梨雪 清浅湾 淡雅居 柔软心 温暖阳 微微笑 轻轻语 缓缓行 静静听 安宁乡 温和风 雅致轩 素雅居 简朴风 真纯心 净明月 明亮星 皎洁月 晶莹雪 透彻心 润泽玉 甘醇酒 绵密雨 悠远山 辽阔海 浩瀚星 婉婷婷 嫣然笑".split(" ");
+
 var A = Array.from(new Set(POOL_TWO.split("")));
 var D = Array.from(new Set(POOL_DOUBLE.split("")));
 var S = Array.from(new Set(POOL_S.split("")));
@@ -134,15 +138,33 @@ function genOne(type) {
   var tries = 0;
   while (true) {
     var name;
-    if (type === "two") name = genTwo();
-    else if (type === "double") name = genDouble();
-    else if (type === "three") name = genThree();
-    else { var r = Math.random(); name = r < 0.65 ? genTwo() : (r < 0.82 ? genDouble() : genThree()); }
+    // 精选好名优先出：两字和三字先从精选里挑，精选出完了再随机拼
+    if (type === "two") {
+      name = pickCurated(CURATED_TWO) || genTwo();
+    } else if (type === "double") {
+      name = genDouble();
+    } else if (type === "three") {
+      name = pickCurated(CURATED_THREE) || genThree();
+    } else {
+      var r = Math.random();
+      if (r < 0.65) name = pickCurated(CURATED_TWO) || genTwo();
+      else if (r < 0.82) name = genDouble();
+      else name = pickCurated(CURATED_THREE) || genThree();
+    }
     if (used.has(name)) { tries++; if (tries > 2000) return null; continue; }
     if (seen.has(name)) { tries++; if (tries > 2000) return null; continue; }
     seen.add(name); saveSeen();
     return name;
   }
+}
+// 从精选里随机挑一个还没出过、没标已用的；挑不到返回 null
+function pickCurated(list) {
+  var fresh = [];
+  for (var i = 0; i < list.length; i++) {
+    if (!seen.has(list[i]) && !used.has(list[i])) fresh.push(list[i]);
+  }
+  if (fresh.length === 0) return null;
+  return fresh[rnd(fresh.length)];
 }
 
 // ---------- 界面 ----------
